@@ -28,6 +28,8 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import Image from "next/image";
+import { useGetMyProfileQuery, useUpdateProfileMutation, useChangePasswordMutation } from "@/api/auth";
+import { toast } from "sonner";
 
 // --- Schemas ---
 const profileSchema = z.object({
@@ -54,6 +56,7 @@ type PasswordValues = z.infer<typeof passwordSchema>;
 export const Profile = () => {
   const [editing, setEditing] = React.useState(false);
   const [avatar, setAvatar] = React.useState<string | null>(null);
+  const [avatarFile, setAvatarFile] = React.useState<File | null>(null);
   const [showPw, setShowPw] = React.useState({
     current: false,
     new: false,
@@ -61,11 +64,15 @@ export const Profile = () => {
   });
   const fileRef = React.useRef<HTMLInputElement>(null);
 
+  const { data: myProfile, refetch: refetchProfile } = useGetMyProfileQuery();
+  const updateProfileMutation = useUpdateProfileMutation();
+  const changePasswordMutation = useChangePasswordMutation();
+
   const profileForm = useForm<ProfileValues>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
-      displayName: "Alex Johnson",
-      email: "alex.johnson@email.com",
+      displayName: "",
+      email: "",
     },
   });
 
@@ -78,27 +85,73 @@ export const Profile = () => {
     },
   });
 
+  React.useEffect(() => {
+    if (myProfile) {
+      profileForm.reset({
+        displayName: `${myProfile.firstName || ""} ${myProfile.lastName || ""}`.trim() || myProfile.username || "",
+        email: myProfile.email || "",
+      });
+      if (myProfile.avatarUrl) {
+        setAvatar(myProfile.avatarUrl);
+      }
+    }
+  }, [myProfile, profileForm]);
+
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      setAvatarFile(file);
       const reader = new FileReader();
       reader.onload = () => setAvatar(reader.result as string);
       reader.readAsDataURL(file);
     }
   };
 
-  const onProfileSave = (values: ProfileValues) => {
-    console.log("Profile saved:", values);
-    setEditing(false);
+  const onProfileSave = async (values: ProfileValues) => {
+    try {
+      const formData = new FormData();
+      formData.append("displayName", values.displayName);
+      formData.append("email", values.email);
+      if (avatarFile) {
+        formData.append("avatar", avatarFile);
+      }
+
+      await updateProfileMutation.mutateAsync(formData);
+      toast.success("Profile updated successfully!");
+      setEditing(false);
+      setAvatarFile(null);
+      refetchProfile();
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || "Failed to update profile");
+    }
   };
 
-  const onPasswordSave = (values: PasswordValues) => {
-    console.log("Password changed:", values);
-    passwordForm.reset();
+  const onPasswordSave = async (values: PasswordValues) => {
+    try {
+      await changePasswordMutation.mutateAsync({
+        currentPassword: values.currentPassword,
+        newPassword: values.newPassword,
+      });
+      toast.success("Password changed successfully!");
+      passwordForm.reset();
+      setEditing(false);
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || "Failed to change password");
+    }
   };
 
   const togglePw = (field: keyof typeof showPw) =>
     setShowPw((p) => ({ ...p, [field]: !p[field] }));
+
+  const getInitials = (firstName: string, lastName: string) => {
+    const first = firstName ? firstName[0] : "";
+    const last = lastName ? lastName[0] : "";
+    return `${first}${last}`.toUpperCase() || "S";
+  };
+
+  const displayName = myProfile 
+    ? `${myProfile.firstName || ""} ${myProfile.lastName || ""}`.trim() || myProfile.username 
+    : "Loading...";
 
   return (
     <div className="p-6 space-y-6">
@@ -138,7 +191,7 @@ export const Profile = () => {
                 />
               ) : (
                 <span className="text-3xl font-bold text-muted-foreground">
-                  A
+                  {myProfile ? getInitials(myProfile.firstName, myProfile.lastName) : "S"}
                 </span>
               )}
             </div>
@@ -157,9 +210,9 @@ export const Profile = () => {
             />
           </div>
           <div>
-            <p className="text-xl font-bold text-foreground">Alex Johnson</p>
+            <p className="text-xl font-bold text-foreground">{displayName}</p>
             <p className="text-sm text-muted-foreground">
-              Student — Advanced Learner
+              Student {myProfile?.level ? `— Level ${myProfile.level}` : ""}
             </p>
           </div>
         </div>

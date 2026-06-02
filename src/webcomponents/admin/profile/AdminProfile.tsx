@@ -7,28 +7,88 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useGetMyProfileQuery, useUpdateProfileMutation, useChangePasswordMutation } from "@/api/auth";
+import { toast } from "sonner";
 
 export const AdminProfile = () => {
+  const { data: myProfile, refetch: refetchProfile } = useGetMyProfileQuery();
+  const updateProfileMutation = useUpdateProfileMutation();
+  const changePasswordMutation = useChangePasswordMutation();
+
   // Profile state
-  const [firstName, setFirstName] = useState("Tom");
-  const [lastName, setLastName] = useState("Bradley");
-  const [email, setEmail] = useState("tom.bradley@admin.com");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [email, setEmail] = useState("");
   const [bio, setBio] = useState("");
   const [avatar, setAvatar] = useState("");
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
 
   // Security state
   const [currentPw, setCurrentPw] = useState("");
   const [newPw, setNewPw] = useState("");
   const [confirmPw, setConfirmPw] = useState("");
 
+  useEffect(() => {
+    if (myProfile) {
+      setFirstName(myProfile.firstName || "");
+      setLastName(myProfile.lastName || "");
+      setEmail(myProfile.email || "");
+      setBio(myProfile.bio || "");
+      if (myProfile.avatarUrl) {
+        setAvatar(myProfile.avatarUrl);
+      }
+    }
+  }, [myProfile]);
+
   const initials = `${firstName[0] ?? ""}${lastName[0] ?? ""}`.toUpperCase();
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setAvatarFile(file);
     const url = URL.createObjectURL(file);
     setAvatar(url);
+  };
+
+  const handleProfileSave = async () => {
+    try {
+      const formData = new FormData();
+      formData.append("firstName", firstName);
+      formData.append("lastName", lastName);
+      formData.append("email", email);
+      formData.append("bio", bio);
+      if (avatarFile) {
+        formData.append("avatar", avatarFile);
+      }
+
+      await updateProfileMutation.mutateAsync(formData);
+      toast.success("Profile updated successfully!");
+      setAvatarFile(null);
+      refetchProfile();
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || "Failed to update profile");
+    }
+  };
+
+  const handlePasswordUpdate = async () => {
+    if (newPw !== confirmPw) {
+      toast.error("Passwords do not match");
+      return;
+    }
+
+    try {
+      await changePasswordMutation.mutateAsync({
+        currentPassword: currentPw,
+        newPassword: newPw,
+      });
+      toast.success("Password changed successfully!");
+      setCurrentPw("");
+      setNewPw("");
+      setConfirmPw("");
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || "Failed to change password");
+    }
   };
 
   return (
@@ -132,7 +192,9 @@ export const AdminProfile = () => {
 
           {/* Save button */}
           <div className="flex justify-end">
-            <Button className="px-6">Save Changes</Button>
+            <Button onClick={handleProfileSave} disabled={updateProfileMutation.isPending} className="px-6">
+              {updateProfileMutation.isPending ? "Saving..." : "Save Changes"}
+            </Button>
           </div>
         </CardContent>
       </Card>
@@ -178,7 +240,9 @@ export const AdminProfile = () => {
 
           {/* Save button */}
           <div className="flex justify-end">
-            <Button className="px-6">Update Password</Button>
+            <Button onClick={handlePasswordUpdate} disabled={changePasswordMutation.isPending} className="px-6">
+              {changePasswordMutation.isPending ? "Updating..." : "Update Password"}
+            </Button>
           </div>
         </CardContent>
       </Card>

@@ -1,5 +1,6 @@
 // questionCsvParsers.ts
 
+import { randomUUID } from "@/lib/uuid";
 import { AppQuestionType, ImportedQuestionData } from "./questionTypes";
 
 const parseCsvLine = (line: string) => {
@@ -87,7 +88,7 @@ export const parseQuestionCsv = (
   //     }
 
   //     grouped.get(key)!.pairs.push({
-  //       id: crypto.randomUUID(),
+  //       id: randomUUID(),
   //       left: row.left,
   //       right: row.right,
   //       isCorrectlyMatched: true,
@@ -131,7 +132,7 @@ export const parseQuestionCsv = (
       item.words.push(row.word);
 
       item.sentences.push({
-        id: crypto.randomUUID(),
+        id: randomUUID(),
         text: row.sentence,
         answer: row.word,
       });

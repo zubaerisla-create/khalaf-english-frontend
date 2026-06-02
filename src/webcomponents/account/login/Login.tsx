@@ -78,7 +78,11 @@ export const Login = () => {
           <div className="space-y-2">
             <div className="flex justify-between items-center">
               <label className="text-sm font-medium text-slate-700">Password</label>
-              <button type="button" className="text-xs font-semibold text-primary hover:underline">
+              <button 
+                type="button" 
+                onClick={() => router.push("/forgot-password")}
+                className="text-xs font-semibold text-primary hover:underline"
+              >
                 Forget Password?
               </button>
             </div>

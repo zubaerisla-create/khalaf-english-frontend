@@ -23,7 +23,7 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Link from "next/link";
 import { useRole } from "@/provider/RoleProvider";
 import { useRouter } from "next/navigation";
@@ -201,7 +201,7 @@ const NotificationDropdown = ({ role }: { role: Role }) => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger>
-        <button className="relative outline-none">
+        <div className="relative outline-none cursor-pointer">
           <Bell className="w-5 h-5 text-slate-500" />
           {unreadCount > 0 && (
             <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full border-2 border-white flex items-center justify-center">
@@ -210,7 +210,7 @@ const NotificationDropdown = ({ role }: { role: Role }) => {
               </span>
             </span>
           )}
-        </button>
+        </div>
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end" className="w-80 p-0 overflow-hidden">
@@ -309,6 +309,9 @@ export const Navbar = () => {
       <DropdownMenu>
         <DropdownMenuTrigger className="flex items-center gap-2 outline-none">
           <Avatar className="w-8 h-8">
+            {myProfile?.avatarUrl && (
+              <AvatarImage src={myProfile.avatarUrl} alt={`${myProfile.firstName} ${myProfile.lastName}`} />
+            )}
             <AvatarFallback className="bg-primary text-white">
              {myProfile?.firstName?.charAt(0).toUpperCase()}{myProfile?.lastName?.charAt(0).toUpperCase()}
             </AvatarFallback>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { User } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import { useGetMyProfileQuery, useUpdateProfileMutation } from "@/api/auth";
+import { toast } from "sonner";
 
 const getInitials = (name: string) =>
   name
@@ -18,22 +20,63 @@ const getInitials = (name: string) =>
 
 export const EditProfile = () => {
   const [preview, setPreview] = useState<string | null>(null);
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [form, setForm] = useState({
-    firstName: "Sarah",
-    lastName: "Mitchell",
-    email: "sarah.mitchell@school.edu",
-    institution: "Westbrook Academy",
-    location: "New York, USA",
+    firstName: "",
+    lastName: "",
+    email: "",
+    institution: "",
+    subject: "",
   });
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const fullName = `${form.firstName} ${form.lastName}`;
+  const { data: myProfile, refetch: refetchProfile } = useGetMyProfileQuery();
+  const updateProfileMutation = useUpdateProfileMutation();
+
+  useEffect(() => {
+    if (myProfile) {
+      setForm({
+        firstName: myProfile.firstName || "",
+        lastName: myProfile.lastName || "",
+        email: myProfile.email || "",
+        institution: myProfile.teacherProfile?.institution || "",
+        subject: myProfile.teacherProfile?.subject || "",
+      });
+      if (myProfile.avatarUrl) {
+        setPreview(myProfile.avatarUrl);
+      }
+    }
+  }, [myProfile]);
+
+  const fullName = `${form.firstName} ${form.lastName}`.trim() || "Teacher";
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      setAvatarFile(file);
       const url = URL.createObjectURL(file);
       setPreview(url);
+    }
+  };
+
+  const handleSave = async () => {
+    try {
+      const formData = new FormData();
+      formData.append("firstName", form.firstName);
+      formData.append("lastName", form.lastName);
+      formData.append("email", form.email);
+      formData.append("institution", form.institution);
+      formData.append("subject", form.subject);
+      if (avatarFile) {
+        formData.append("avatar", avatarFile);
+      }
+
+      await updateProfileMutation.mutateAsync(formData);
+      toast.success("Profile updated successfully!");
+      setAvatarFile(null);
+      refetchProfile();
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || "Failed to update profile");
     }
   };
 
@@ -129,13 +172,13 @@ export const EditProfile = () => {
             />
           </div>
 
-          {/* Location */}
+          {/* Subject */}
           <div className="space-y-1.5">
-            <Label htmlFor="location">Location</Label>
+            <Label htmlFor="subject">Subject</Label>
             <Input
-              id="location"
-              value={form.location}
-              onChange={handleChange("location")}
+              id="subject"
+              value={form.subject}
+              onChange={handleChange("subject")}
             />
           </div>
         </div>
@@ -143,8 +186,10 @@ export const EditProfile = () => {
         <div className="pt-2">
           <Separator className="mb-4" />
           <div className="flex justify-end gap-3">
-            <Button variant="ghost">Cancel</Button>
-            <Button>Save Changes</Button>
+            <Button type="button" variant="ghost" onClick={() => refetchProfile()}>Cancel</Button>
+            <Button type="button" onClick={handleSave} disabled={updateProfileMutation.isPending}>
+              {updateProfileMutation.isPending ? "Saving..." : "Save Changes"}
+            </Button>
           </div>
         </div>
       </CardContent>

@@ -4,15 +4,18 @@ import {
 } from "@/types/auth";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
+  changePassword,
   checkUsername,
   completeProfile,
-  forgetPassword,
   myProfile,
   refreshToken,
+  requestOtp,
   resetPassword,
   signIn,
   signOut,
   signUp,
+  updateProfile,
+  verifyOtp,
 } from "./api";
 
 export const useSignUpMutation = () => {
@@ -32,28 +35,6 @@ export const useSignInMutation = () => {
       email: string;
       password: string;
     }) => signIn(email, password),
-  });
-};
-
-export const useForgetPasswordMutation = () => {
-  return useMutation({
-    mutationKey: ["auth", "forget-password"],
-    mutationFn: async (email: string) => forgetPassword(email),
-  });
-};
-
-export const useResetPasswordMutation = () => {
-  return useMutation({
-    mutationKey: ["auth", "reset-password"],
-    mutationFn: async ({
-      password,
-      confirmPassword,
-      token,
-    }: {
-      password: string;
-      confirmPassword: string;
-      token: string;
-    }) => resetPassword(password, confirmPassword, token),
   });
 };
 
@@ -93,5 +74,48 @@ export const useGetMyProfileQuery = () => {
       const data = await myProfile();
       return data;
     },
-  })
-}
+  });
+};
+
+export const useUpdateProfileMutation = () => {
+  return useMutation({
+    mutationKey: ["auth", "update-profile"],
+    mutationFn: async (payload: any) => updateProfile(payload),
+  });
+};
+
+export const useChangePasswordMutation = () => {
+  return useMutation({
+    mutationKey: ["auth", "change-password"],
+    mutationFn: async (payload: any) => changePassword(payload),
+  });
+};
+
+// ── Forgot Password / OTP Flow ────────────────────────────────────────────────
+
+export const useRequestOtpMutation = () => {
+  return useMutation({
+    mutationKey: ["auth", "request-otp"],
+    mutationFn: async (email: string) => requestOtp(email),
+  });
+};
+
+export const useVerifyOtpMutation = () => {
+  return useMutation({
+    mutationKey: ["auth", "verify-otp"],
+    mutationFn: async ({ email, otp }: { email: string; otp: string }) =>
+      verifyOtp(email, otp),
+  });
+};
+
+export const useResetPasswordMutation = () => {
+  return useMutation({
+    mutationKey: ["auth", "reset-password"],
+    mutationFn: async (payload: {
+      email: string;
+      otp: string;
+      password: string;
+      confirmPassword: string;
+    }) => resetPassword(payload),
+  });
+};

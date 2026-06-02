@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { randomUUID } from "@/lib/uuid";
 import { Plus } from "lucide-react";
 import { GrammarLearning, GrammarLearningData } from "./GrammarLearning";
 import { MCQData, MCQQuestion } from "../../question/MCQQuestion";
@@ -72,7 +73,7 @@ const getDefaultQuestionData = (
       return {
         question: "",
         words: ["", "", "", ""],
-        sentences: [{ id: crypto.randomUUID(), text: "", answer: "" }],
+        sentences: [{ id: randomUUID(), text: "", answer: "" }],
         explanation: "",
       };
 
@@ -102,7 +103,7 @@ export const GrammarTask = () => {
       ...prev,
       [
         {
-          id: crypto.randomUUID(),
+          id: randomUUID(),
           type,
           data: getDefaultQuestionData(type),
         },
@@ -117,7 +118,7 @@ export const GrammarTask = () => {
           ? [
               ...group,
               {
-                id: crypto.randomUUID(),
+                id: randomUUID(),
                 type: group[0].type,
                 data: getDefaultQuestionData(group[0].type),
               },
@@ -266,7 +267,7 @@ export const GrammarTask = () => {
                   if (i !== groupIndex) return existingGroup;
 
                   const mappedQuestions = importedQuestions.map((data) => ({
-                    id: crypto.randomUUID(),
+                    id: randomUUID(),
                     type: group[0].type,
                     data: data as
                       | MCQData
@@ -284,7 +285,7 @@ export const GrammarTask = () => {
                     return [
                       {
                         ...firstQuestion,
-                        id: crypto.randomUUID(),
+                        id: randomUUID(),
                         data: mappedQuestions[0].data,
                       },
                       ...mappedQuestions.slice(1),

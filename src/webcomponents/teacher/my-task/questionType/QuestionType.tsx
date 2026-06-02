@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Plus, Undo2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { randomUUID } from "@/lib/uuid";
 
 import {
   GapFillMCQQuestion,
@@ -90,8 +91,8 @@ export const QuestionTypeClient = ({
       return {
         question: "",
         pairs: [
-          { id: crypto.randomUUID(), left: "", right: "" },
-          { id: crypto.randomUUID(), left: "", right: "" },
+          { id: randomUUID(), left: "", right: "" },
+          { id: randomUUID(), left: "", right: "" },
         ],
       };
     }
@@ -219,7 +220,7 @@ export const QuestionTypeClient = ({
           questionType={questionType as AppQuestionType}
           onImport={(importedQuestions) => {
             const mapped = importedQuestions.map((config, index) => ({
-              id: `new-${crypto.randomUUID()}`,
+              id: `new-${randomUUID()}`,
               order: questions.length + index + 1,
               isNew: true,
               config,

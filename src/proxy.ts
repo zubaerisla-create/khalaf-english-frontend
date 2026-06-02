@@ -4,7 +4,7 @@ import { jwtVerify } from "jose";
 import { handleRefresh } from "./lib/handleJwt";
 
 // Auth pages: only accessible when NOT authenticated
-const AUTH_PAGES = ["/login", "/register", "/signup"];
+const AUTH_PAGES = ["/login", "/register", "/signup", "/forgot-password"];
 
 // Role-restricted paths
 const ADMIN_PATHS = [

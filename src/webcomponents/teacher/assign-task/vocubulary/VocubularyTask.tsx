@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { randomUUID } from "@/lib/uuid";
 import {
   Select,
   SelectContent,
@@ -119,7 +120,7 @@ const getDefaultQuestionData = (
 };
 
 export const VocubularyTask = () => {
-  const [words, setWords] = useState([{ id: crypto.randomUUID() }]);
+  const [words, setWords] = useState([{ id: randomUUID() }]);
 
   const [questionGroups, setQuestionGroups] = useState<QuestionItem[][]>([]);
 
@@ -152,7 +153,7 @@ export const VocubularyTask = () => {
   );
 
   const addWord = () => {
-    setWords((prev) => [...prev, { id: crypto.randomUUID() }]);
+    setWords((prev) => [...prev, { id: randomUUID() }]);
   };
 
   const addGroup = (type: QuestionType) => {
@@ -160,7 +161,7 @@ export const VocubularyTask = () => {
       ...prev,
       [
         {
-          id: crypto.randomUUID(),
+          id: randomUUID(),
           type,
           data: getDefaultQuestionData(type),
         },
@@ -175,7 +176,7 @@ export const VocubularyTask = () => {
           ? [
               ...group,
               {
-                id: crypto.randomUUID(),
+                id: randomUUID(),
                 type: group[0].type,
                 data: getDefaultQuestionData(group[0].type),
               },
@@ -414,7 +415,7 @@ export const VocubularyTask = () => {
                       if (i !== groupIndex) return existingGroup;
 
                       const mappedQuestions = importedQuestions.map((data) => ({
-                        id: crypto.randomUUID(),
+                        id: randomUUID(),
                         type: group[0].type,
                         data: data as MCQData | GapFillData | QAData,
                       }));
@@ -429,7 +430,7 @@ export const VocubularyTask = () => {
                         return [
                           {
                             ...firstQuestion,
-                            id: crypto.randomUUID(),
+                            id: randomUUID(),
                             data: mappedQuestions[0].data,
                           },
                           ...mappedQuestions.slice(1),

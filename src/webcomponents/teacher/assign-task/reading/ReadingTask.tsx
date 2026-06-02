@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { randomUUID } from "@/lib/uuid";
 import {
   Select,
   SelectContent,
@@ -96,7 +97,7 @@ export const ReadingTask = () => {
       ...prev,
       [
         {
-          id: crypto.randomUUID(),
+          id: randomUUID(),
           type,
           data: getDefaultQuestionData(type),
         },
@@ -111,7 +112,7 @@ export const ReadingTask = () => {
           ? [
               ...group,
               {
-                id: crypto.randomUUID(),
+                id: randomUUID(),
                 type: group[0].type,
                 data: getDefaultQuestionData(group[0].type),
               },
@@ -273,7 +274,7 @@ export const ReadingTask = () => {
                   if (i !== groupIndex) return existingGroup;
 
                   const mappedQuestions = importedQuestions.map((data) => ({
-                    id: crypto.randomUUID(),
+                    id: randomUUID(),
                     type: group[0].type,
                     data: data as MCQData | GapFillData | QAData,
                   }));
@@ -287,7 +288,7 @@ export const ReadingTask = () => {
                     return [
                       {
                         ...firstQuestion,
-                        id: crypto.randomUUID(),
+                        id: randomUUID(),
                         data: mappedQuestions[0].data,
                       },
                       ...mappedQuestions.slice(1),
